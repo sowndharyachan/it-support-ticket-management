@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IT Support Desk</title>
+
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;background:#f4f7fb;color:#1e293b;font-family:Arial,sans-serif}
+        .wrap{max-width:1200px;margin:30px auto;padding:18px}
+        .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        h1{margin:0;color:#173b68}
+        p{color:#64748b}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:22px 0}
+        .stat,.panel{background:#fff;padding:19px;border-radius:12px;box-shadow:0 3px 15px #172b4d0c}
+        .stat strong{display:block;font-size:27px;color:#145b96;margin-top:7px}
+        .panel{margin:18px 0}
+        h2{margin:0 0 16px;font-size:19px}
+        .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+        label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+        input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:white}
+        textarea{min-height:85px;resize:vertical}
+        button,.btn{display:inline-block;border:0;background:#1769aa;color:white;padding:9px 12px;border-radius:7px;cursor:pointer;text-decoration:none;font-size:13px}
+        button.red{background:#bd3b3b}
+        button.gray{background:#64748b}
+        button.green,.btn.green{background:#16804a}
+        .err{color:#b42318;font-size:12px;margin-top:4px}
+        .success{background:#e7f7ed;color:#176b39;padding:12px;border-radius:7px;margin-top:12px}
+        .tablewrap{overflow-x:auto}
+        table{width:100%;border-collapse:collapse;min-width:1100px}
+        th,td{padding:12px;text-align:left;border-bottom:1px solid #e7edf4;font-size:13px}
+        th{background:#f8fafc}
+        .pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#e9eef5}
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+            min-width: 780px;
+        }
+
+        .actions form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .actions input {
+            width: 110px;
+            height: 36px;
+            padding: 8px;
+        }
+
+        .actions select {
+            width: 140px;
+            height: 36px;
+            padding: 8px;
+            flex-shrink: 0;
+        }
+
+        .actions button,
+        .actions .btn {
+            height: 36px;
+            padding: 8px 12px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .muted{color:#64748b;font-size:12px}
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            gap: 8px;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            width: 100%;
+            height: 38px;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .filter-form button,
+        .filter-form .btn {
+            height: 38px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media(max-width:800px) {
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e7edf4;
+        }
+
+        .page-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-links a,
+        .page-links span {
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .page-links a {
+            background: #e9eef5;
+            color: #173b68;
+        }
+
+        .page-links a.active {
+            background: #1769aa;
+            color: white;
+        }
+
+        .page-links a.disabled {
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        @media(max-width:600px) {
+            .pagination {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+<div class="wrap">
+
+    <div class="top">
+        <div>
+            <h1>IT Support Desk</h1>
+            <p>Track, assign and resolve IT support requests</p>
+        </div>
+        <span class="pill">Ticket Management Portal</span>
+    </div>
+
+    <div th:if="${success}" class="success" th:text="${success}"></div>
+
+    <div class="stats">
+        <div class="stat">Total tickets<strong th:text="${total}">0</strong></div>
+        <div class="stat">Open<strong th:text="${open}">0</strong></div>
+        <div class="stat">In progress<strong th:text="${inProgress}">0</strong></div>
+        <div class="stat">Resolved<strong th:text="${resolved}">0</strong></div>
+        <div class="stat">Closed<strong th:text="${closed}">0</strong></div>
+    </div>
+
+    <section class="panel">
+        <h2>Raise a support ticket</h2>
+
+        <form th:action="@{/tickets}" th:object="${ticket}" method="post">
+
+            <div class="err" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+            </div>
+
+            <div class="formgrid">
+
+                <div>
+                    <label>Ticket title</label>
+                    <input th:field="*{title}" placeholder="Example: VPN connection issue"
+                           required minlength="5" maxlength="120">
+                    <div class="err" th:errors="*{title}"></div>
+                </div>
+
+                <div>
+                    <label>Requester name</label>
+                    <input th:field="*{requesterName}" placeholder="Your name"
+                           required maxlength="80">
+                    <div class="err" th:errors="*{requesterName}"></div>
+                </div>
+
+                <div>
+                    <label>Requester email</label>
+                    <input type="email" th:field="*{requesterEmail}"
+                           placeholder="name@example.com" required maxlength="120">
+                    <div class="err" th:errors="*{requesterEmail}"></div>
+                </div>
+
+                <div>
+                    <label>Category</label>
+                    <select th:field="*{category}" required>
+                        <option value="">Select category</option>
+                        <option th:each="c:${categories}" th:value="${c}" th:text="${c}"></option>
+                    </select>
+                    <div class="err" th:errors="*{category}"></div>
+                </div>
+
+                <div>
+                    <label>Priority</label>
+                    <select th:field="*{priority}" required>
+                        <option value="">Select priority</option>
+                        <option th:each="p:${priorities}" th:value="${p}" th:text="${p}"></option>
+                    </select>
+                    <div class="err" th:errors="*{priority}"></div>
+                </div>
+
+                <div style="grid-column:1/-1">
+                    <label>Description</label>
+                    <textarea th:field="*{description}"
+                              placeholder="Describe the issue in at least 10 characters"
+                              required minlength="10" maxlength="2000"></textarea>
+                    <div class="err" th:errors="*{description}"></div>
+                </div>
+
+            </div>
+
+            <br>
+            <button type="submit">Create Ticket</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Search and Filter Tickets</h2>
+        <form method="get" th:action="@{/}" class="filter-form">
+
+            <input type="text"
+                   name="search"
+                   placeholder="Search tickets..."
+                   th:value="${filterSearch}">
+
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="${s}"
+                        th:selected="${s == selectedStatus}">
+                </option>
+            </select>
+
+            <select name="priority">
+                <option value="">All Priorities</option>
+                <option th:each="p : ${priorities}"
+                        th:value="${p}"
+                        th:text="${p}"
+                        th:selected="${p == selectedPriority}">
+                </option>
+            </select>
+
+            <select name="category">
+                <option value="">All Categories</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c}"
+                        th:text="${c}"
+                        th:selected="${c == selectedCategory}">
+                </option>
+            </select>
+
+            <button type="submit">Search</button>
+            <a th:href="@{/}" class="btn gray">Clear</a>
+
+        </form>
+        <h2>Ticket queue</h2>
+
+        <div class="tablewrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Requester</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Assigned engineer</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="t:${tickets}">
+
+                    <td th:text="${t.id}"></td>
+                    <td th:text="${t.title}"></td>
+
+                    <td>
+                        <span th:text="${t.requesterName}"></span><br>
+                        <span class="muted" th:text="${t.requesterEmail}"></span>
+                    </td>
+
+                    <td th:text="${t.category}"></td>
+                    <td><span class="pill" th:text="${t.priority}"></span></td>
+
+                    <td th:text="${t.assignedEngineer==null?'Unassigned':t.assignedEngineer}"></td>
+                    <td><span class="pill" th:text="${t.status}"></span></td>
+
+                    <td>
+                        <div class="actions">
+
+                            <a class="btn green"
+                               th:href="@{/tickets/{id}/edit(id=${t.id})}">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/tickets/{id}/assign(id=${t.id})}" method="post">
+                                <input name="engineer" placeholder="Engineer" required maxlength="80">
+                                <button type="submit">Assign</button>
+                            </form>
+
+                            <form th:action="@{/tickets/{id}/status(id=${t.id})}" method="post">
+                                <select name="status">
+                                    <option th:each="s:${statuses}"
+                                            th:value="${s}"
+                                            th:text="${s}"
+                                            th:selected="${s==t.status}">
+                                    </option>
+                                </select>
+                                <button class="gray" type="submit">Update</button>
+                            </form>
+
+                            <form th:action="@{/tickets/{id}/delete(id=${t.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this ticket?')">
+                                <button class="red" type="submit">Delete</button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(tickets)}">
+                    <td colspan="8" class="muted">No tickets created yet.</td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${ticketPage.totalPages > 0}">
+
+            <div class="muted">
+                Showing
+                <strong th:text="${ticketPage.number * ticketPage.size + 1}"></strong>
+                -
+                <strong th:text="${ticketPage.number * ticketPage.size + ticketPage.numberOfElements}"></strong>
+                of
+                <strong th:text="${ticketPage.totalElements}"></strong>
+                tickets
+            </div>
+
+            <div class="page-links">
+
+                <a th:href="@{/(page=${currentPage - 1},search=${filterSearch},status=${selectedStatus},priority=${selectedPriority},category=${selectedCategory})}"
+                   th:classappend="${ticketPage.first} ? ' disabled'">
+                    Previous
+                </a>
+
+                <th:block th:each="i : ${#numbers.sequence(0, ticketPage.totalPages - 1)}">
+                    <a th:href="@{/(page=${i},search=${filterSearch},status=${selectedStatus},priority=${selectedPriority},category=${selectedCategory})}"
+                       th:text="${i + 1}"
+                       th:classappend="${i == currentPage} ? ' active'">
+                    </a>
+                </th:block>
+
+                <a th:href="@{/(page=${currentPage + 1},search=${filterSearch},status=${selectedStatus},priority=${selectedPriority},category=${selectedCategory})}"
+                   th:classappend="${ticketPage.last} ? ' disabled'">
+                    Next
+                </a>
+
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

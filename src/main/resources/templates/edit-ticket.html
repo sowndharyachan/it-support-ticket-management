@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Support Ticket</title>
+
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;background:#f4f7fb;color:#1e293b;font-family:Arial,sans-serif}
+        .container{max-width:800px;margin:40px auto;padding:20px}
+        .panel{background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #172b4d0c}
+        h1{color:#173b68;margin-top:0}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+        label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
+        input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px}
+        textarea{min-height:110px}
+        button,a{display:inline-block;padding:10px 15px;border:0;border-radius:7px;text-decoration:none;cursor:pointer}
+        button{background:#1769aa;color:white}
+        a{background:#64748b;color:white}
+        .err{color:#b42318;font-size:12px;margin-top:4px}
+        @media(max-width:600px){.grid{grid-template-columns:1fr}}
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="panel">
+
+        <h1>Edit Support Ticket</h1>
+
+        <form th:action="@{/tickets/{id}/edit(id=${ticket.id})}"
+              th:object="${ticket}" method="post">
+
+            <div class="err" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err:${#fields.globalErrors()}" th:text="${err}"></p>
+            </div>
+
+            <div class="grid">
+
+                <div>
+                    <label>Ticket title</label>
+                    <input th:field="*{title}" required minlength="5" maxlength="120">
+                    <div class="err" th:errors="*{title}"></div>
+                </div>
+
+                <div>
+                    <label>Requester name</label>
+                    <input th:field="*{requesterName}" required maxlength="80">
+                    <div class="err" th:errors="*{requesterName}"></div>
+                </div>
+
+                <div>
+                    <label>Requester email</label>
+                    <input type="email" th:field="*{requesterEmail}" required maxlength="120">
+                    <div class="err" th:errors="*{requesterEmail}"></div>
+                </div>
+
+                <div>
+                    <label>Category</label>
+                    <select th:field="*{category}" required>
+                        <option value="">Select category</option>
+                        <option th:each="c:${categories}" th:value="${c}" th:text="${c}"></option>
+                    </select>
+                    <div class="err" th:errors="*{category}"></div>
+                </div>
+
+                <div>
+                    <label>Priority</label>
+                    <select th:field="*{priority}" required>
+                        <option value="">Select priority</option>
+                        <option th:each="p:${priorities}" th:value="${p}" th:text="${p}"></option>
+                    </select>
+                    <div class="err" th:errors="*{priority}"></div>
+                </div>
+
+                <div style="grid-column:1/-1">
+                    <label>Description</label>
+                    <textarea th:field="*{description}" required minlength="10" maxlength="2000"></textarea>
+                    <div class="err" th:errors="*{description}"></div>
+                </div>
+
+            </div>
+
+            <br>
+            <button type="submit">Save Changes</button>
+            <a th:href="@{/}">Cancel</a>
+
+        </form>
+    </div>
+</div>
+</body>
+</html>
