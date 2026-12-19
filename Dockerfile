@@ -3,8 +3,10 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 RUN mvn -B clean package -DskipTests
+
 FROM eclipse-temurin:17-jre
 WORKDIR /app
+RUN rm -f /usr/bin/pebble
 RUN useradd -r -u 10001 appuser
 COPY --from=build /app/target/ticket-management-1.0.0.jar app.jar
 USER 10001
