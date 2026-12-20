@@ -62,6 +62,77 @@ pipeline {
                 '''
             }
         }
+        
+        stage('Deploy to ECS') {
+            steps {
+                sh '''
+                    TASK_FAMILY="it-support-ticket-management"
+                    ECS_CLUSTER="ticket-management-cluster"
+                    ECS_SERVICE="ticket-management-service"
+
+                    # Get existing task definition
+                    aws ecs describe-task-definition \
+                      --task-definition "$TASK_FAMILY" \
+                      --region "$AWS_REGION" \
+                      --query taskDefinition \
+                      --output json > task-definition.json
+
+                    # Update image and remove AWS read-only fields
+                    python3 - <<'PY'
+import json
+import os
+p = "task-definition.json"
+
+with open(p) as f:
+    task = json.load(f)
+
+for key in [
+    "taskDefinitionArn", "revision", "status",
+    "requiresAttributes", "compatibilities",
+    "registeredAt", "registeredBy", "deregisteredAt"
+]:
+    task.pop(key, None)
+
+container = next(
+    c for c in task["containerDefinitions"]
+    if c["name"] == "ticket-management-app"
+)
+
+container["image"] = (
+    "373760245544.dkr.ecr.ap-southeast-2.amazonaws.com/"
+    "it-support-ticket-management:" + os.environ["BUILD_NUMBER"]
+)
+
+with open(p, "w") as f:
+    json.dump(task, f)
+PY
+
+                    # Register new task definition revision
+                    aws ecs register-task-definition \
+                      --cli-input-json file://task-definition.json \
+                      --region "$AWS_REGION" \
+                      --query 'taskDefinition.taskDefinitionArn' \
+                      --output text > new-task-arn.txt
+
+                    NEW_TASK_ARN=$(cat new-task-arn.txt)
+
+                    # Deploy new revision
+                    aws ecs update-service \
+                      --cluster "$ECS_CLUSTER" \
+                      --service "$ECS_SERVICE" \
+                      --task-definition "$NEW_TASK_ARN" \
+                      --region "$AWS_REGION"
+
+                    # Wait for deployment
+                    aws ecs wait services-stable \
+                      --cluster "$ECS_CLUSTER" \
+                      --services "$ECS_SERVICE" \
+                      --region "$AWS_REGION"
+
+                    echo "ECS deployment completed successfully"
+                '''
+            }
+        }
     }
 
     post {
